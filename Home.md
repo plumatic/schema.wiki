@@ -1,3 +1,3 @@
-Welcome to the schema_internal wiki!
+Welcome to the schema wiki!
 
 * [[2013 Strange Loop Unsession]]
