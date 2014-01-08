@@ -1,7 +1,7 @@
-In schema 0.2.0, we introduced transformations, 
+In Schema 0.2.0, we introduced transformations, 
   which are a powerful extension to performing all sorts of manipulations to data.
 The new version of schema comes with two concrete applications of transformations:
-  data coercion and a brand new rewrite the checker.
+  validation and data coercion.
 We believe these two implementations are good demonstrations of what transformations can do,
   but there is a lot of unexplored potential.
 Here we will explore how to write custom transformations to tap into their power.
