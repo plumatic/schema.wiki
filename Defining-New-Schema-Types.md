@@ -2,7 +2,7 @@ In this section, we will see the steps required to define new schemas.
 
 Schemas are composable: you can write schemas that build on other schemas. 
 Eventually all of these composite schemas bottom out in atomic schemas, schemas that do not depend on other schemas.
-Schemas can be [recursive too](https://github.com/Prismatic/schema/wiki/Recursive-Schemas), so you can write schemas that are defined in terms of themselves.
+Schemas can be [recursive](https://github.com/Prismatic/schema/wiki/Recursive-Schemas) too, so you can write schemas that are defined in terms of themselves.
 Let's take a look at how to define atomic and composite schemas.
 
 ### Atomic Schemas
