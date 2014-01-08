@@ -152,9 +152,11 @@ The implementation of `Both` first gets the functions returned by the `walker` m
  Then `Both` reduces over these sub-walkers, applying each to `x` and returns the first error, 
    or `x` if no error is found.
 
-There are a couple of things to notice here. 
+#### Caveats of composite schemas
 
-#### Define walker in terms of subschema-walker
+There are a couple of caveats to keep in mind when defining a composite schema.
+
+##### Define walker in terms of subschema-walker
 
 First, rather than calling `walker` directly on the subschemas, we use `subschema-walker`,
  which eventually calls through to their `walker` methods.
@@ -167,7 +169,7 @@ For now, the important take away is that whenever you want to walk a subschema,
   you need to do it using the `subschema-walker` method.
   
 
-#### Eagerly bind the subschema-walker
+##### Eagerly bind the subschema-walker
 
 The second thing to notice is that the subschema walkers are bound outside of the returned function.
 That is to say the `(let [sub-walkers (mapv subschema-walker schemas)] ...)` happens outside 
