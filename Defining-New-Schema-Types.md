@@ -153,6 +153,9 @@ The implementation of `Both` first gets the functions returned by the `walker` m
    or `x` if no error is found.
 
 There are a couple of things to notice here. 
+
+#### Define walker in terms of subschema-walker
+
 First, rather than calling `walker` directly on the subschemas, we use `subschema-walker`,
  which eventually calls through to their `walker` methods.
 This extra layer of indirection gives us a powerful hook to introduce transformations to apply to the data.
@@ -163,7 +166,9 @@ However, to support fancier uses of schemas, such as coercion or recursive schem
 For now, the important take away is that whenever you want to walk a subschema,
   you need to do it using the `subschema-walker` method.
   
-  
+
+#### Eagerly bind the subschema-walker
+
 The second thing to notice is that the subschema walkers are bound outside of the returned function.
 That is to say the `(let [sub-walkers (mapv subschema-walker schemas)] ...)` happens outside 
   of the returned `(fn [x] ...)`.
