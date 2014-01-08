@@ -17,7 +17,7 @@ For example, we can define a schema `(eq "Schemas are cool!")` that can be used
   to check whether a particular value is exactly equal to the string `"Schemas are cool!"`.
 Let's first try with a positive example:
 
-```Clojure 
+```clojure 
 (require '[schema.core :as s])
 
 (s/check (s/eq "Schemas are cool!") "Schemas are cool!") 
