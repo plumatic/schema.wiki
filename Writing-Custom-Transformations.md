@@ -12,8 +12,8 @@ This method returns a function that takes in data
  and returns a transformed version of the data.
 The walker can be thought of as a function that simultaneously traverses a schema and input data
  that it is matched against.
-Often schema are composite -- that is, built out of other schema -- and the `walker` method 
-  for a schema knows how to call into the walkers of the subschema.
+Often schemas are composite -- that is, built out of other schemas -- and the `walker` method 
+  for a schema knows how to call into the walkers of its subschemas with the matching pieces of an input datum.
 
 ### Writing a Custom Walker
 
@@ -131,7 +131,7 @@ As a second example of a custom walker, let's consider a simple walker that does
 This simple coercion conditionally preprocesses a data,
   transforming inputs that are Strings into keywords, 
   but only when the corresponding schema expects a keyword.
-Notice that this is an example of the type of fancy preprocessing you can do using transformations,
+Notice that this is an example of the type of fancy preprocessing you can do using transformations:
  it transforms the data based on both the data and the schema it is trying to match.
 
 
@@ -163,14 +163,14 @@ If you are looking to dig deeper into coercion, we recommend taking a look at `s
 
 Schema serves a similar purpose as regular expressions in that both are declarative methods of pattern validation.
 Regular expressions match patterns in strings, 
-  whereas schema is used for matching patterns in clojure data structures.
+  whereas schema is used for matching patterns in Clojure data structures.
 Regular expressions provide an additional functionality of being able to capture 
   parts of the strings that they match to be used outside of the matching code.
 Up until this point, schema did not support capture behavior,
   but with transformations, capture groups in schema are now possible.
   
 Here is a method that takes a schema and some data, 
- and returns a vector of captured parts of the input:
+ and returns a vector of parts of the input corresponding to `s/Any` subschemas:
 
 ```clojure
 (defn capture [schema data]
@@ -182,10 +182,10 @@ Here is a method that takes a schema and some data,
           (let [walk (walker s)]
             (fn [x]
               (if (= Any s)
-                ;; save result and stop processing
-                (swap! captured conj x) 
+                ;; save result
+                (do (swap! captured conj x) x)
                 ;; otherwise, continue processing the rest of the input
-               (walk x)))))
+                (walk x)))))
         schema)
        data))
      ;; when there are no errors, return the captured matches
