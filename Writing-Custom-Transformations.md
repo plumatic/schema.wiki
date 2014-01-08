@@ -12,7 +12,7 @@ This method returns a function that takes in data
  and returns a transformed version of the data.
 The walker can be thought of as a function that simultaneously traverses a schema and input data
  that it is matched against.
-Often schemas are composite -- that is, built out of other schemas -- and the `walker` method 
+Often schemas are [composite](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#composite-schemas) -- that is, built out of other schemas -- and the `walker` method 
   for a schema knows how to call into the walkers of its subschemas with the matching pieces of an input datum.
 
 ### Writing a Custom Walker
