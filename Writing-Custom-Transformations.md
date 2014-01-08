@@ -1,5 +1,3 @@
-## Writing Custom Transformations
-
 In schema 0.2.0, we introduced transformations, 
   which are a powerful extension to performing all sorts of manipulations to data.
 The new version of schema comes with two concrete applications of transformations:
