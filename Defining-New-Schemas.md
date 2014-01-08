@@ -18,7 +18,9 @@ For example, we can define a schema `(eq "Schemas are cool!")` that can be used
 Let's first try with a positive example:
 
 ```clojure 
-(check (eq "Schemas are cool!") "Schemas are cool!") 
+(require '[schema.core :as s])
+
+(s/check (s/eq "Schemas are cool!") "Schemas are cool!") 
 > nil 
 ```
 
@@ -27,7 +29,7 @@ The schema check succeeds (it returns `nil`) because the two strings are equal.
 Now let's try a negative example:
 
 ```clojure 
-(check (eq "Schemas are cool!") "Schemas are NOT cool!") 
+(s/check (s/eq "Schemas are cool!") "Schemas are NOT cool!") 
 > (not (= "Schemas are cool!" a-java.lang.String)) 
 ```
 
@@ -47,7 +49,6 @@ Now that we have seen how `EqSchema` is used, let's see how it is implemented.
         x
         (macros/validation-error this x (list '= v (utils/value-name x))))))
   (explain [this] (list 'eq v)))
-
 ```
 
 We see that `EqSchema` implements the `walker` and `explain` methods of the `Schema` protocol.
@@ -79,7 +80,10 @@ Validation of the `Both` schema succeeds if the validation for each of the subsc
 Note that these subschemas can be arbitrary schemas such as the `EqSchema` above or even other instances of `Both`.
 
 As an example usage, let's look at a schema that checks whether a number is both positive and even:
-`(both (pred even? 'even?) (pred pos? 'pos?))`.
+
+```clojure
+(def EvenPos (both (pred even? 'even?) (pred pos? 'pos?)))
+```
 This is a composite schema that is defined in terms of two instances of the `Predicate` schema.
   
 As an aside, a `Predicate` schema is built from a predicate function that returns 
@@ -87,20 +91,20 @@ As an aside, a `Predicate` schema is built from a predicate function that return
   Here we're using clojure's built-in `even?` and `pos?` predicate functions to define two `Predicate` schemas.
   The second arg to `pred` is an optional name for the predicate, which is used to make validation errors and the `explain` nicer to read.
 
-We can now use the constructed `Both` schema to validate numbers.
+We can now use the constructed `both` schema to validate numbers.
 
 The number `4` is both even and positive, so the following check succeeds:
 
 ```clojure
-(check (both (pred even? 'even) (pred pos? 'positive)) 4)
+(s/check EvenPos 4)
 > nil
 ```
 
 On the other hand, the number `3` is not even, so it fails the first predicate and so the `Both` schema check fails:
 
 ```clojure
-(check (both (pred even? 'even) (pred pos? 'positive)) 3)
-> (not (even 3)) ;; aside: here we see the predicate's name 'even' rendered in the explain
+(check EvenPos 3)
+> (not (even? 3)) ;; aside: here we see the predicate's name 'even?' rendered in the explain
 ```
 
 To validate a composite schema (such as `Both`), 
