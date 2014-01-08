@@ -82,14 +82,14 @@ Note that these subschemas can be arbitrary schemas such as the `EqSchema` above
 As an example usage, let's look at a schema that checks whether a number is both positive and even:
 
 ```clojure
-(def EvenPos (both (pred even? 'even?) (pred pos? 'pos?)))
+(def EvenPos (s/both (s/pred even? 'even?) (s/pred pos? 'pos?)))
 ```
 This is a composite schema that is defined in terms of two instances of the `Predicate` schema.
   
 As an aside, a `Predicate` schema is built from a predicate function that returns 
   `true` when we want the schema check to succeed, and `false` if the check should fail.
   Here we're using clojure's built-in `even?` and `pos?` predicate functions to define two `Predicate` schemas.
-  The second arg to `pred` is an optional name for the predicate, which is used to make validation errors and the `explain` nicer to read.
+  The second arg to `s/pred` is an optional name for the predicate, which is used to make validation errors and the `explain` nicer to read.
 
 We can now use the constructed `both` schema to validate numbers.
 
@@ -103,7 +103,7 @@ The number `4` is both even and positive, so the following check succeeds:
 On the other hand, the number `3` is not even, so it fails the first predicate and so the `Both` schema check fails:
 
 ```clojure
-(check EvenPos 3)
+(s/check EvenPos 3)
 > (not (even? 3)) ;; aside: here we see the predicate's name 'even?' rendered in the explain
 ```
 
@@ -196,7 +196,7 @@ Here we have essentially copied the implementation of `Both`, but have swapped t
 Now, if we try using our broken implementation to validate a value, we get an error:
 
 ```clojure
-(check (broken-both (pred even? 'even) (pred pos? 'positive)) 4)
+(s/check (broken-both (s/pred even? 'even) (s/pred pos? 'positive)) 4)
 > RuntimeException Walking is unsupported outside of start-walker; all composite schemas must eagerly bind subschema-walkers outside the returned walker.
 ```
 
