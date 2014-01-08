@@ -79,14 +79,13 @@ Validation of the `Both` schema succeeds if the validation for each of the subsc
 Note that these subschemas can be arbitrary schemas such as the `EqSchema` above or even other instances of `Both`.
 
 As an example usage, let's look at a schema that checks whether a number is both positive and even:
-`(both (pred even? 'even) (pred pos? 'positive))`.
+`(both (pred even? 'even?) (pred pos? 'pos?))`.
 This is a composite schema that is defined in terms of two instances of the `Predicate` schema.
   
 As an aside, a `Predicate` schema is built from a predicate function that returns 
   `true` when we want the schema check to succeed, and `false` if the check should fail.
   Here we're using clojure's built-in `even?` and `pos?` predicate functions to define two `Predicate` schemas.
-  The second arg to `pred` is a name for the schema, which is used in the `explain` method -- 
-    it just makes things nicer to read.
+  The second arg to `pred` is an optional name for the predicate, which is used to make validation errors and the `explain` nicer to read.
 
 We can now use the constructed `Both` schema to validate numbers.
 
