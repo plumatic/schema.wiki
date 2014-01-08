@@ -46,7 +46,9 @@ Inside of the custom walk, the data can be preprocessed, then walked, and then p
  This is shown using the hypothetical `pre-process` and `post-process` functions in the snipped above.
  The implementation of these methods can depend on the particular value of `schema` in the code.
 
-Let's see a few examples to make this concrete.
+When defining custom transformations, the caveat to [eagerly bind the subschema walker](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#eagerly-bind-the-subschema-walker) applies, just as it does when defining [custom composite schemas](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#composite-schemas).
+
+Let's see a few examples to make concrete this general pattern for making new transformations.
 
 ### Demo Walker
 
