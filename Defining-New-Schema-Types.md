@@ -171,7 +171,7 @@ For now, the important take away is that whenever you want to walk a subschema,
 
 ##### Eagerly bind the subschema-walker
 
-The second thing to notice is that the subschema walkers are bound outside of the returned function.
+The second caveat is that the subschema walkers are bound outside of the returned function.
 That is to say the `(let [sub-walkers (mapv subschema-walker schemas)] ...)` happens outside 
   of the returned `(fn [x] ...)`.
 This might seem like a trivial detail, on the surface the functionality might *seem* equivalent, but it's not.
