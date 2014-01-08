@@ -5,7 +5,7 @@ Eventually all of these composite schemas bottom out in atomic schemas, schemas 
 Schemas can be recursive too, so you can write schemas that are defined in terms of themselves.
 Let's take a look at how to define each of these types of schemas.
 
-### Atomic Schema
+### Atomic Schemas
 
 An atomic schema is one that is defined without depending on any other schema.
 
@@ -70,7 +70,7 @@ Atomic schemas are small and simple.
 Their power really comes from composing them into bigger, more complex schemas.
 
 
-### Composite Schema
+### Composite Schemas
 
 A composite schema is one that is defined in terms of other schemas.
 
@@ -135,8 +135,8 @@ As an example, let's see how the `walker` method is implemented in terms of the 
   (explain [this] (cons 'both (map explain schemas))))
 ```
 
-Here we see the implementation of `Both`, which is defined in terms of `schemas` a seq of the constituent subschemas.
-  In our example, `schemas` is a seq of length 2 containing the even and positive `Predicate` schemas.
+Here we see the implementation of `Both`, which is defined in terms of `schemas`, a seq of the constituent subschemas.
+  In our example, `schemas` is a seq of length 2 containing the even and positive `pred` schemas.
   
 Recall that to validate a schema, `walker` returns a function that takes in data `x` to validate,
   and, if `x` matches the schema, it is returned, otherwise an error is returned.
@@ -160,8 +160,6 @@ When schemas are used only to validate data, there is no transformation applied,
   and so calling `subschema-walker` on the subschemas is equivalent to calling `walker`.
 However, to support fancier uses of schemas, such as coercion or recursive schemas, it is necessary
   to call `subschema-walker` instead of `walker`.
-Therefore, we **strongly** encourage all custom implementations of composite schemas to call `subschema-walker` 
-  to walk the subschema.
 For now, the important take away is that whenever you want to walk a subschema,
   you need to do it using the `subschema-walker` method.
   
@@ -170,8 +168,7 @@ The second thing to notice is that the subschema walkers are bound outside of th
 That is to say the `(let [sub-walkers (mapv subschema-walker schemas)] ...)` happens outside 
   of the returned `(fn [x] ...)`.
 This might seem like a trivial detail, on the surface the functionality might *seem* equivalent, but it's not.
-Binding the subschema walkers eagerly, outside of the returned function is important for the
- correct implementation of `subschema-walker`.
+Binding the subschema walkers eagerly, outside of the returned function is necessary for performant and correct schema implementations, so we've tried to ensure that incorrect implementations produce informative error messages. 
  
  Concretely, let's see what happens if when *incorrectly* implement `Both` by binding the subschema
   walkers inside of the returned function. We'll call our broken implementation `BrokenBoth`:
@@ -181,8 +178,8 @@ Binding the subschema walkers eagerly, outside of the returned function is impor
 (defrecord BrokenBoth [schemas]
   Schema
   (walker [this]
-    (let [sub-walkers (mapv subschema-walker schemas)]
-      (fn [x]
+    (fn [x]
+      (let [sub-walkers (mapv subschema-walker schemas)]
         (reduce
          (fn [x sub-walker]
            (if (utils/error? x)
@@ -204,89 +201,3 @@ Now, if we try using our broken implementation to validate a value, we get an er
 ```
 
 Therefore, the second important take away is to always get the subwalkers outside of the returned function.
-    
- 
-
-### Recursive Schema
-
-Above, we made a distinction between atomic and recursive schemas,
- saying that atomic schemas are not defined in terms of other schemas, 
- whereas composite schemas are.
-What about recursive schemas, those defined in terms of themselves?
-In fact, there are many datastructures are defined inductively, 
- and if we want to write schemas to match them, we will require recursive schema definitions.
- 
-As an example, let's consider a [binary tree](http://en.wikipedia.org/wiki/Binary_tree)
-The standard definition of a binary tree is inductive.
-Each node in a binary tree of longs must be one of the following:
-- an empty node
-- a node containing a long value, a left and right subtree, where each of these substrees is itself a binary tree
-
-Schema now supports recursion, so schematizing a binary tree follows naturally from this inductive definition:
-
-```clojure
-(def BinaryTree 
-  (maybe ;; any empty binary tree is represented by nil
-   {:value long 
-    :left (recursive #'BinaryTree) 
-    :right (recursive #'BinaryTree)}))
-```
-
-Here we are defining a new composite, recursive schema for a binary tree.
-The schema is composite because it is built from other subschema: `long`, a map.
-The schema is recursive because the definition refers to itself.
-Note that unlike the composite and atomic schema examples,
- here we are building a schema out of existing schema implementations.
-At its root, the binary tree is implemented using `Maybe`, 
- which validates against `nil` or the passed in schema.
- The `nil` case corresponds to an empty binary tree node,
-  and the non-nil case is a map with keys corresponding to the various parts of the binary tree:
-   value, left, and right subtrees.
-Note that in order to recursively refer to the definition of `BinaryTree` 
- we had to use the `recursive` constructor and quote the var using `#'`.
-
-We can check that the `BinaryTree` schema matches the data that we expect:
-
-```clojure
-(check BinaryTree nil)
-> nil 
-
-(check BinaryTree {:value 4 :right {:value 2 :left nil :right nil} :left nil})
-> nil 
-```
-
-When the data doesn't match the schema, the errors we get are informative about which parts are incorrect:
-
-```clojure
-(check BinaryTree {:value 4 :left nil})
-> {:right missing-required-key}
-
-(check BinaryTree {:value "Hello" :right nil :left nil})
-> {:value (not (instance? java.lang.Long "Hello"))}
-```
-
-Recursion is a powerful technique that allows a small schema to succinctly describe an infinite set of arbitrary large data structures.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
