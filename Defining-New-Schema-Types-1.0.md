@@ -181,9 +181,12 @@ predicate).  The constructor specifies how to construct the collection from its
 elements (in our example, the `set` function will construct a set when passed a
 collection of elements). The element specs is a sequence of maps that specify a
 schema for the element, a cardinality (exactly-one, at-most-one, or
-zero-or-more), and a parser that takes an `item-fn` and an element. The parser
-will call `item-fn` on all matching items, and returns the remaining items from
-the collection.
+zero-or-more), and a parser that takes an `item-fn` and an element.  The the
+particular details of `item-fn` depend on the use-case; for the schema checking
+use-case, `item-fn` ends up recursively checking the value and appending the
+result to a list.  No matter the implementation of `item-fn`, the parser will
+apply it to all matching items, and return the remaining items from the
+collection.
 
 There are helper methods for constructing element specs.  The `set` example
 above references the `all-elements` helper in `spec/collection.cljx`, which is
