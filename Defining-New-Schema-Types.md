@@ -1,3 +1,6 @@
+Note: as of schema 1.0, this guide is deprecated.
+Please check the [updated version](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types-1.0.md).
+
 In this section, we will see the steps required to define new schemas.
 
 Schemas are composable: you can write schemas that build on other schemas. 
