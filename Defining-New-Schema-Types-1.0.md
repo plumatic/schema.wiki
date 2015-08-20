@@ -170,8 +170,7 @@ where the returned `spec` is a `collection-spec`:
 ```
 
 Note that the implementation of the set schema requires that *all* elements
-within the set match the specified schema. So for instance: `(s/check #{s/Num}
-#{-1337 3.14 42})` would pass, but `(s/check #{s/Num} #{"not a number" 3.14
+within the set match the specified schema. So for instance: `(s/check #{s/Num} #{-1337 3.14 42})` would pass, but `(s/check #{s/Num} #{"not a number" 3.14
 42})` would not because `"not a number"` doesn't match `s/Num`.
 
 Concretely, the `CollectionSpec` constructor takes a precondition, a
