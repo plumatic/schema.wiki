@@ -1,5 +1,5 @@
 Note: as of schema 1.0, this guide is deprecated.
-Please check the [updated version](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types-1.0.md).
+Please check the [updated version](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types-1.0).
 
 In this section, we will see the steps required to define new schemas.
 
