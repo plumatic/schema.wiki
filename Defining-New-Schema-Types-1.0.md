@@ -11,9 +11,10 @@ Variant and collection schemas define the two alternate ways to compose
 schemas. In short, think of variant and collection schemas respectively as sum
 and product datatypes.
 
-Variant schemas are defined by a set of mutually-exclusive options; when
-matching against data, the schema checker sequentially checks each option to
-determine which, if any, matches the data.
+Variant schemas are defined by a sequence of mutually-exclusive options
+with guards; when matching against data, the schema checker finds the first
+guard that succeeds, and then checks the datum against the corresponding 
+schema. 
 
 On the other hand, collection schemas specify how to construct a complex
 schema out of smaller, constituent schemas where the overall schema matches
@@ -91,11 +92,11 @@ more complex schemas.
 
 Variant schemas provide a way to define a single schema that matches against a
 collection of different variants, called `options`.  Each option specifies a
-schema, and can also optionally specify a `guard` and/or an `error-wrap`
-function.  The guard is a predicate that is called on an input datum and acts
-like a precondition: it returns true if the option is applicable to this datum,
-and false otherwise.  If specified, it can rule out certain options before they
-are even applied by the checker.
+schema, and also specifies a `guard` and optionally an `error-wrap` function.
+The guards are used to select which option to apply for a particular datum: 
+each guard is a predicate that is called on the input datum, and the first option 
+whose guard returns true is selected to fully validate the datum.  (The 
+guard is optional for the final option). 
 
 As an example of a variant schema, let's look at the `ConditionalSchema` defined
 in `schema/core.cljx`. This schema is used to specify a set of variant schemas where
@@ -181,7 +182,7 @@ predicate).  The constructor specifies how to construct the collection from its
 elements (in our example, the `set` function will construct a set when passed a
 collection of elements). The element specs is a sequence of maps that specify a
 schema for the element, a cardinality (exactly-one, at-most-one, or
-zero-or-more), and a parser that takes an `item-fn` and an element.  The the
+zero-or-more), and a parser that takes an `item-fn` and a partial datum.  The the
 particular details of `item-fn` depend on the use-case; for the schema checking
 use-case, `item-fn` ends up recursively checking the value and appending the
 result to a list.  No matter the implementation of `item-fn`, the parser will
@@ -194,10 +195,8 @@ a helper for constructing a spec that matches zero-or-more elements.  There is
 also a helper called `one-element`, which is used to specify an optional or
 required element.
 
-Most of the collection schemas (maps, vectors, sequences, sets, etc.) are
-already implemented.  With Clojure's emphasis on using core data types, it's
-unlikely that a spec for a new collection type will need to be defined in
-practice.
+All of the core collection schemas (maps, vectors, sequences, sets, etc.) are
+already implemented, but it's now easier than ever to add your own if you need to.
 
 
 ### And More!
