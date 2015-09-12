@@ -4,7 +4,7 @@ The `Schema` protocol specifies two functions `spec` and `explain`.  The `spec`
 function returns a declarative representation of the schema, and the `explain`
 is used for human-readable representations of the schema.  There are 3 main
 types of schema specs: leaf, variant, and collection.  Leaf schemas are atomic,
-they do depend on other schemas; and both variant and collection schemas are
+they do not depend on other schemas; and both variant and collection schemas are
 ultimately composed of leaf schemas.
 
 Variant and collection schemas define the two alternate ways to compose
