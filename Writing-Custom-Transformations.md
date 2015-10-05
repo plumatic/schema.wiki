@@ -20,16 +20,19 @@ Often [schemas are composite](https://github.com/Prismatic/schema/wiki/Defining-
 There are many things that walkers can do, but most custom walkers will follow the following general pattern:
 
 ```clojure
+(require '[schema.core :as s] '[schema.spec.core :as spec])
+
 (defn custom-walker [input-schema]
-  (start-walker
-   (fn [schema]
-     (let [walk (walker schema)]
+  (spec/run-checker
+   (fn [schema params]
+     (let [checker (spec/checker (s/spec schema) params)]
        (fn [data]
          ;; transform the `data`
          (-> data
              pre-process
-             walk
+             checker
              post-process))))
+   true
    input-schema))
 ```
 
@@ -39,14 +42,14 @@ In general, the walk proceeds by traversing the schema and data together.
   If the schema is composite, and made of smaller schemas,
     its walker knows how to delegate parts of the walk to its subschema.
     
-The custom starts with a call to `start-walker`,
+The custom starts with a call to `run-checker`,
   which takes as input a function that knows how to transform the data
   and the schema on which to perform the processing (the input schema).
 Inside of the custom walk, the data can be preprocessed, then walked, and then post-processed.
  This is shown using the hypothetical `pre-process` and `post-process` functions in the snipped above.
  The implementation of these methods can depend on the particular value of `schema` in the code.
 
-When defining custom transformations, the caveat to [eagerly bind the subschema walker](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#eagerly-bind-the-subschema-walker) applies, just as it does when defining [custom composite schemas](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#composite-schemas).
+When defining custom transformations, the caveat to [eagerly bind the subschema walker](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#eagerly-bind-the-subschema-walker) applies.
 
 Let's see a few examples to make concrete this general pattern for making new transformations.
 
@@ -61,15 +64,16 @@ Here is the walk demo custom walker:
 
 ```clojure
 (defn walk-demo [schema]
-  (start-walker
-   (fn [s]
-     (let [walk (walker s)]
+  (spec/run-checker
+   (fn [s params]
+     (let [walk (spec/checker (s/spec s) params)]
        (fn [x]
          (let [result (walk x)]
            (printf "%s | checking %s against %s\n"
                    (if (utils/error? result) "FAIL" "PASS")
-                   x (explain s))
+                   x (s/explain s))
            result))))
+   true
    schema))
 ```
 
@@ -82,12 +86,14 @@ Here is an example:
 
 ```clojure
 ((walk-demo {:a Long (optional-key :b) String}) {:a 3 :b "Hello"})
+PASS | checking :a against (eq :a)
 PASS | checking 3 against java.lang.Long
-PASS | checking [:a 3] against (map-entry :a java.lang.Long)
-PASS | checking Hello against java.lang.String
-PASS | checking [:b "Hello"] against (map-entry (optional-key :b) java.lang.String)
-PASS | checking {:a 3, :b "Hello"} against {:a java.lang.Long, (optional-key :b) java.lang.String}
-> {:b "Hello", :a 3}
+PASS | checking [:a 3] against (map-entry (eq :a) java.lang.Long)
+PASS | checking :b against (eq :b)
+PASS | checking Hello against Str
+PASS | checking [:b "Hello"] against (map-entry (eq :b) Str)
+PASS | checking {:a 3, :b "Hello"} against {:a java.lang.Long, (optional-key :b) Str}
+> {:a 3, :b "Hello"}
 ```
 
 In the output, we see the walker checking all of the components of the input data against the given map schema.
@@ -99,11 +105,13 @@ Let's see what this looks like when there is an error, and the input does not ma
 
 ```clojure
 ((walk-demo {:a Long (optional-key :b) String}) {:a 3 :b 3})
+PASS | checking :a against (eq :a)
 PASS | checking 3 against java.lang.Long
-PASS | checking [:a 3] against (map-entry :a java.lang.Long)
-FAIL | checking 3 against java.lang.String
-FAIL | checking [:b 3] against (map-entry (optional-key :b) java.lang.String)
-FAIL | checking {:a 3, :b 3} against {:a java.lang.Long, (optional-key :b) java.lang.String}
+PASS | checking [:a 3] against (map-entry (eq :a) java.lang.Long)
+PASS | checking :b against (eq :b)
+FAIL | checking 3 against Str
+FAIL | checking [:b 3] against (map-entry (eq :b) Str)
+FAIL | checking {:a 3, :b 3} against {:a java.lang.Long, (optional-key :b) Str}
 > #schema.utils.ErrorContainer{:error {:b (not (instance? java.lang.String 3))}}
 ```
 
@@ -120,13 +128,14 @@ As a second example of a custom walker, let's consider a simple walker that does
 
 ```clojure
 (defn simple-coercion [schema]
-  (start-walker
-   (fn [s]
-     (let [walk (walker s)]
+  (spec/run-checker
+   (fn [s params]
+     (let [walk (spec/checker (s/spec s) params)]
        (fn [x]
          (if (and (= s Keyword) (string? x))
            (walk (keyword x))
            (walk x)))))
+   true
    schema))
 ```
 
@@ -179,15 +188,16 @@ Here is a method that takes a schema and some data,
   (let [captured (atom [])]
     (or
      (utils/error-val ;; check for errors
-      ((start-walker
-        (fn [s]
-          (let [walk (walker s)]
+      ((spec/run-checker
+        (fn [s params]
+          (let [walk (spec/checker (s/spec s) params)]
             (fn [x]
               (if (= Any s)
                 ;; save result
                 (do (swap! captured conj x) x)
                 ;; otherwise, continue processing the rest of the input
                 (walk x)))))
+        false
         schema)
        data))
      ;; when there are no errors, return the captured matches
