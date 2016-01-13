@@ -1,7 +1,7 @@
 ```clojure
 (ns strangeloop-schema-unsession
   "An informal introduction to prismatic/schema
-   (http://github.com/prismatic/schema)"
+   (http://github.com/plumatic/schema)"
   (:require
    [schema.core :as s]))
 

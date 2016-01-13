@@ -12,7 +12,7 @@ This method returns a function that takes in data
  and returns a transformed version of the data.
 The walker can be thought of as a function that simultaneously traverses a schema and input data
  that it is matched against.
-Often [schemas are composite](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#composite-schemas) -- that is, built out of other schemas -- and the `walker` method 
+Often [schemas are composite](https://github.com/plumatic/schema/wiki/Defining-New-Schema-Types#composite-schemas) -- that is, built out of other schemas -- and the `walker` method 
   for a schema knows how to call into the walkers of its subschemas with the matching pieces of an input datum.
 
 ### Writing a Custom Walker
@@ -49,7 +49,7 @@ Inside of the custom walk, the data can be preprocessed, then walked, and then p
  This is shown using the hypothetical `pre-process` and `post-process` functions in the snipped above.
  The implementation of these methods can depend on the particular value of `schema` in the code.
 
-When defining custom transformations, the caveat to [eagerly bind the subschema walker](https://github.com/Prismatic/schema/wiki/Defining-New-Schema-Types#eagerly-bind-the-subschema-walker) applies.
+When defining custom transformations, the caveat to [eagerly bind the subschema walker](https://github.com/plumatic/schema/wiki/Defining-New-Schema-Types#eagerly-bind-the-subschema-walker) applies.
 
 Let's see a few examples to make concrete this general pattern for making new transformations.
 

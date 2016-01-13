@@ -21,7 +21,7 @@ schema out of smaller, constituent schemas where the overall schema matches
 structured data and the constituent schemas match subparts of the data.
 
 Schemas can be
-[recursive](https://github.com/Prismatic/schema/wiki/Recursive-Schemas) too, so
+[recursive](https://github.com/plumatic/schema/wiki/Recursive-Schemas) too, so
 you can write schemas that are defined in terms of themselves.  Let's take a
 look at how to define leaf, variant, and collection schemas.
 
