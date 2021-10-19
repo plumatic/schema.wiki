@@ -96,7 +96,7 @@ These are purely descriptive and don’t do validation:
 
 - `(s/=> <Return> <Arg1> <Arg2> ...)` single-arity function with explicit args
 - `(s/=> <Return> <Arg1> <Arg2> ... & [<ArgRest>])` single-arity function with rest args
-- `(s/=> <Return> [...] [...] ...)` multi-arity function
+- `(s/=>* <Return> [...] [...] ...)` multi-arity function
 
 ## Arbitrary Function Schemas
 
