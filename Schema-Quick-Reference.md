@@ -53,7 +53,7 @@ above.
 
 - `(s/maybe <S>)` a non-nil value must satisfy this schema
 
-### Native Types as Schemas
+## Native Types as Schemas
 
 - `#"..."` satisfies a regular expression
 - `java.lang.String`, `java.lang.Number` (etc) Java classes
