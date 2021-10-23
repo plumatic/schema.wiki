@@ -106,19 +106,37 @@ These are purely descriptive and don’t do validation:
 - `(s/if <f> <A> <B>)` choose a schema based on the predicate function
 - `(s/conditional <f> <A> <f> <B> ...)` choose a schema based on first matching predicate function
 
-## Prescriptive Checking Schemas
+## Union Schemas
 
-Unlike other Schema functions, these are named after what they *should* be used
-for, rather than *how* they work.  They are roughly prescibed for checking pre-
-and post-conditions.
-
-- `(s/cond-pre <A> <B> <C> ...)` satisfies any of the given schemas (as pre-conditions?)
-- `(s/constrained <A> <B>)` satisfies a normal schema A and a post-condition B
-
-The above functions replaced similar functions below, now deprecated:
+The following union schema is discouraged and thus deprecated:
 
 - `(s/either <A> <B> <C> ...)` satisfy any of the given schemas
+
+Understanding why requires knowing that Schema (as a design principle)
+wants to use faster pre-conditions to avoid deeper validations when possible.
+
+> **For example**, with `{:type :ellipse, :x-radius 20, :y-radius 10}`, you could
+> first check that its `:type` is an ellipse before validating all the actual
+> properties of an ellipse.
+
+And so the API for an efficient union schema also requires knowing that:
+
+- Primitive schemas (leafs) perform their full validation in their pre-condition.
+- Composite schemas (collections) check the collection type in their pre-condition.
+- (See [schema.core] to check pre-conditions for other schemas)
+
+- `(s/cond-pre <A> <B> <C> ...)` satisfies the first schema that passes its pre-condition check
+
+## Intersect Schemas
+
+The following intersection schema is discouraged and thus deprecated:
+
 - `(s/both <A> <B> <C> ...)` satisfy all the given schemas
+
+It is instead encouraged to use a post-condition predicate function to validate
+additional properties of an existing schema:
+
+- `(s/constrained <S> <f>)` satisfies schema S and a post-condition f
 
 ## Clarifying Schemas
 
