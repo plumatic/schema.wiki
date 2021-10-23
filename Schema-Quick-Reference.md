@@ -129,6 +129,8 @@ This requires that you know:
 - Composite schemas (collections) check the collection type in their pre-condition.
 - (See [schema.core] to check pre-conditions for other schemas)
 
+[schema.core]:https://github.com/plumatic/schema/blob/master/src/cljx/schema/core.cljx
+
 ## Intersect Schemas
 
 The following intersection schema is discouraged and thus deprecated:
