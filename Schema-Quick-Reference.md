@@ -119,13 +119,15 @@ wants to use faster pre-conditions to avoid deeper validations when possible.
 > first check that its `:type` is an ellipse before validating all the actual
 > properties of an ellipse.
 
-And so the API for an efficient union schema also requires knowing that:
+Thus the low-level API for an efficient union schema is:
+
+- `(s/cond-pre <A> <B> <C> ...)` satisfies the first schema that passes its pre-condition check
+
+This requires that you know:
 
 - Primitive schemas (leafs) perform their full validation in their pre-condition.
 - Composite schemas (collections) check the collection type in their pre-condition.
 - (See [schema.core] to check pre-conditions for other schemas)
-
-- `(s/cond-pre <A> <B> <C> ...)` satisfies the first schema that passes its pre-condition check
 
 ## Intersect Schemas
 
